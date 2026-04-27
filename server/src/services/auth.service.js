@@ -37,13 +37,13 @@ export class AuthService {
       slug,
     });
 
-    // Create user as ADMIN of new org
+    // Create user as MEMBER of organization
     const passwordHash = await hashPassword(password);
     const user = await UserRepository.create({
       email,
       name,
       passwordHash,
-      role: 'ADMIN',
+      role: 'MEMBER',
       organizationId: org.id,
     });
 

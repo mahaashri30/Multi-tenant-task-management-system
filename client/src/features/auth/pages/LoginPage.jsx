@@ -1,6 +1,6 @@
 import { LoginForm } from '../components/LoginForm.jsx';
 import { useNavigate } from 'react-router-dom';
-import { useAuthStore } from '../../stores/auth.store.js';
+import { useAuthStore } from '../../../stores/auth.store.js';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -15,18 +15,21 @@ export function LoginPage() {
   }, [user, navigate]);
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-      <div className="bg-white px-6 py-8 rounded-lg shadow-md w-full max-w-md">
-        <h1 className="text-2xl font-bold text-center mb-6 text-gray-900">
-          Task Manager
+    <div className="min-h-screen bg-[#F8F7F4] flex items-center justify-center p-4">
+      <div className="bg-[#FFFFFF] border-4 border-[#1F2933] p-12 w-full max-w-md">
+        <h1 className="text-3xl font-bold text-center mb-2 text-[#1E3A5F] tracking-widest">
+          TASK
         </h1>
+        <h2 className="text-3xl font-bold text-center mb-8 text-[#1E3A5F] tracking-widest">
+          MASTER
+        </h2>
 
         <LoginForm />
 
-        <p className="mt-4 text-center text-gray-600 text-sm">
+        <p className="mt-8 text-center text-[#1F2933] text-sm font-medium border-t-2 border-[#E0D9D3] pt-6">
           Don't have an account?{' '}
-          <Link to="/register" className="text-blue-600 hover:text-blue-700 font-medium">
-            Sign up
+          <Link to="/register" className="text-[#C67C4E] hover:text-[#1E3A5F] font-bold tracking-wider">>
+            SIGN UP
           </Link>
         </p>
       </div>

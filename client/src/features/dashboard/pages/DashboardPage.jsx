@@ -1,6 +1,6 @@
-import { useAuthStore } from '../../stores/auth.store.js';
+import { useAuthStore } from '../../../stores/auth.store.js';
 import { useEffect, useState } from 'react';
-import { taskApi } from '../../api/index.js';
+import { taskApi } from '../../../api/index.js';
 
 export function DashboardPage() {
   const user = useAuthStore((state) => state.user);

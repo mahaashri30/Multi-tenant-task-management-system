@@ -8,19 +8,28 @@ export function UsersPage() {
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
   const [newRole, setNewRole] = useState('');
+  const [showCreateForm, setShowCreateForm] = useState(false);
 
   useEffect(() => {
     fetchUsers();
   }, []);
 
+  // Auto-refresh users list every 3 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetchUsers();
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   const fetchUsers = async () => {
     try {
-      setLoading(true);
       const response = await userApi.getUsers(100);
       setUsers(response.data);
+      setLoading(false);
     } catch (error) {
       console.error('Failed to fetch users:', error);
-    } finally {
       setLoading(false);
     }
   };
@@ -46,7 +55,17 @@ export function UsersPage() {
 
   return (
     <div className="container">
-      <h1 className="text-3xl font-bold text-gray-900 mb-6">Users</h1>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-3xl font-bold text-gray-900">Users</h1>
+        <button
+          onClick={() => setShowCreateForm(!showCreateForm)}
+          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+        >
+          {showCreateForm ? 'Cancel' : 'Create User'}
+        </button>
+      </div>
+
+      {showCreateForm && <CreateUserForm onSuccess={() => { setShowCreateForm(false); fetchUsers(); }} />}
 
       {loading ? (
         <div className="text-center py-12">
@@ -125,6 +144,118 @@ export function UsersPage() {
           </table>
         </div>
       )}
+    </div>
+  );
+}
+
+function CreateUserForm({ onSuccess }) {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+    role: 'MEMBER',
+  });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      setLoading(true);
+      setError('');
+      await userApi.createUser(formData);
+      setFormData({ name: '', email: '', password: '', role: 'MEMBER' });
+      onSuccess();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to create user');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-lg shadow p-6 mb-6">
+      <h2 className="text-xl font-bold text-gray-900 mb-4">Create New User</h2>
+      
+      {error && (
+        <div className="mb-4 p-3 bg-red-100 text-red-700 rounded">
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+            <input
+              type="text"
+              name="name"
+              value={formData.name}
+              onChange={handleChange}
+              required
+              className="w-full px-3 py-2 border border-gray-300 rounded-md"
+              placeholder="Full name"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+            <input
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+              className="w-full px-3 py-2 border border-gray-300 rounded-md"
+              placeholder="user@example.com"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+            <input
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+              className="w-full px-3 py-2 border border-gray-300 rounded-md"
+              placeholder="Temporary password"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
+            <select
+              name="role"
+              value={formData.role}
+              onChange={handleChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md"
+            >
+              <option value="MEMBER">Member</option>
+              <option value="ADMIN">Admin</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="flex gap-2">
+          <button
+            type="submit"
+            disabled={loading}
+            className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 disabled:bg-gray-400"
+          >
+            {loading ? 'Creating...' : 'Create User'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

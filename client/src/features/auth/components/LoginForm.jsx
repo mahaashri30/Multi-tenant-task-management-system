@@ -1,8 +1,8 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { authApi } from '../../api/index.js';
-import { useAuthStore } from '../../stores/auth.store.js';
+import { authApi } from '../../../api/index.js';
+import { useAuthStore } from '../../../stores/auth.store.js';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 
@@ -33,45 +33,45 @@ export function LoginForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       {submitError && (
-        <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded">
+        <div className="bg-[#F8F7F4] border-2 border-red-700 text-red-900 px-4 py-3 font-bold text-sm">
           {submitError}
         </div>
       )}
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">Email</label>
+        <label className="block text-xs font-bold tracking-widest text-[#1F2933] mb-2 uppercase">Email</label>
         <input
           {...register('email')}
           type="email"
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500"
+          className="w-full px-4 py-3 border-2 border-[#1F2933] bg-[#FFFFFF] text-[#1F2933] font-mono text-sm focus:border-[#C67C4E] focus:outline-none transition-colors"
           placeholder="you@example.com"
         />
         {errors.email && (
-          <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
+          <p className="mt-2 text-xs font-bold text-red-700 uppercase tracking-wide">{errors.email.message}</p>
         )}
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">Password</label>
+        <label className="block text-xs font-bold tracking-widest text-[#1F2933] mb-2 uppercase">Password</label>
         <input
           {...register('password')}
           type="password"
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500"
+          className="w-full px-4 py-3 border-2 border-[#1F2933] bg-[#FFFFFF] text-[#1F2933] font-mono text-sm focus:border-[#C67C4E] focus:outline-none transition-colors"
           placeholder="••••••••"
         />
         {errors.password && (
-          <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
+          <p className="mt-2 text-xs font-bold text-red-700 uppercase tracking-wide">{errors.password.message}</p>
         )}
       </div>
 
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 disabled:bg-gray-400"
+        className="w-full px-6 py-3 bg-[#1E3A5F] text-white border-2 border-[#C67C4E] font-bold tracking-widest text-sm uppercase hover:bg-[#C67C4E] hover:text-[#1E3A5F] disabled:opacity-50 transition-all"
       >
-        {isSubmitting ? 'Logging in...' : 'Login'}
+        {isSubmitting ? 'LOGGING IN...' : 'LOGIN'}
       </button>
     </form>
   );

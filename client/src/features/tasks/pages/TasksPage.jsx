@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { taskApi, userApi } from '../../../api/index.js';
 import { useAuthStore } from '../../../stores/auth.store.js';
 import { useUIStore } from '../../../stores/ui.store.js';
-import { TaskFormModal } from './TaskFormModal.jsx';
-import { TaskTable } from './TaskTable.jsx';
-import { TaskFilters } from './TaskFilters.jsx';
+import { TaskFormModal } from '../components/TaskFormModal.jsx';
+import { TaskTable } from '../components/TaskTable.jsx';
+import { TaskFilters } from '../components/TaskFilters.jsx';
 
 export function TasksPage() {
   const user = useAuthStore((state) => state.user);
@@ -41,6 +41,8 @@ export function TasksPage() {
     const fetchUsers = async () => {
       try {
         const response = await userApi.getUsers(100);
+        console.log('Users response:', response);
+        console.log('Users data:', response.data);
         setUsers(response.data);
       } catch (error) {
         console.error('Failed to fetch users:', error);

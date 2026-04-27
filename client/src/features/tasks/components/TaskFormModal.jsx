@@ -51,10 +51,31 @@ export function TaskFormModal({ users, onClose }) {
 
   const onSubmit = async (data) => {
     try {
-      if (editingTaskId) {
-        await taskApi.updateTask(editingTaskId, data);
+      // Format dueDate to ISO datetime if provided
+      let formattedData = { ...data };
+      
+      if (data.dueDate) {
+        // datetime-local gives "YYYY-MM-DDTHH:mm", convert to ISO string
+        const dateObj = new Date(data.dueDate);
+        formattedData.dueDate = dateObj.toISOString();
       } else {
-        await taskApi.createTask(data);
+        delete formattedData.dueDate;
+      }
+
+      // Remove empty assignedToId
+      if (!data.assignedToId) {
+        delete formattedData.assignedToId;
+      }
+
+      // Remove status when creating (it's always TODO)
+      if (!editingTaskId) {
+        delete formattedData.status;
+      }
+
+      if (editingTaskId) {
+        await taskApi.updateTask(editingTaskId, formattedData);
+      } else {
+        await taskApi.createTask(formattedData);
       }
       
       // Close modal and refetch

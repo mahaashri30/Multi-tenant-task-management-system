@@ -1,4 +1,4 @@
-import { useAuthStore } from '../../stores/auth.store.js';
+import { useAuthStore } from '../stores/auth.store.js';
 import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 

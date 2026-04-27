@@ -1,57 +1,81 @@
-import { UserService } from '../services/user.service.js';
+import { TaskService } from '../services/task.service.js';
 
-export class UserController {
-  static async getUsers(req, res, next) {
+export class TaskController {
+  static async getTasks(req, res, next) {
     try {
-      const limit = parseInt(req.query.limit) || 50;
-      const offset = parseInt(req.query.offset) || 0;
-      
-      const users = await UserService.getOrganizationUsers(
+      const filters = {
+        status: req.query.status,
+        priority: req.query.priority,
+        assignedToId: req.query.assignedToId,
+        search: req.query.search,
+        limit: parseInt(req.query.limit) || 50,
+        offset: parseInt(req.query.offset) || 0,
+      };
+
+      const result = await TaskService.getOrganizationTasks(
         req.user.organizationId,
-        limit,
-        offset
+        filters
       );
-      
-      res.json(users);
+
+      res.json(result);
     } catch (error) {
       next(error);
     }
   }
 
-  static async createUser(req, res, next) {
+  static async getTask(req, res, next) {
     try {
-      // Only ADMIN can create users
-      if (req.user.role !== 'ADMIN') {
-        return res.status(403).json({ error: 'Forbidden: only admins can create users' });
-      }
+      const task = await TaskService.getTask(
+        req.params.id,
+        req.user.organizationId
+      );
 
-      const user = await UserService.createUser(
+      res.json(task);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async createTask(req, res, next) {
+    try {
+      const task = await TaskService.createTask(
         req.user.organizationId,
         req.body,
         req.user.id
       );
 
-      res.status(201).json(user);
+      res.status(201).json(task);
     } catch (error) {
       next(error);
     }
   }
 
-  static async updateUserRole(req, res, next) {
+  static async updateTask(req, res, next) {
     try {
-      // Only ADMIN can change roles
-      if (req.user.role !== 'ADMIN') {
-        return res.status(403).json({ error: 'Forbidden: only admins can change user roles' });
-      }
-
-      const user = await UserService.updateUserRole(
-        req.user.organizationId,
+      const task = await TaskService.updateTask(
         req.params.id,
-        req.body.role,
-        req.user.id
+        req.user.organizationId,
+        req.body,
+        req.user.id,
+        req.user.role
       );
 
-      res.json(user);
+      res.json(task);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async deleteTask(req, res, next) {
+    try {
+      await TaskService.deleteTask(
+        req.params.id,
+        req.user.organizationId,
+        req.user.id,
+        req.user.role
+      );
+
+      res.status(204).send();
     } catch (error) {
       next(error);
     }
